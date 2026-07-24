@@ -1,0 +1,50 @@
+---
+// src/layouts/Layout.astro
+// Layout base: envuelve TODAS las páginas.
+// Recibe "title" y "description" como props para SEO por página.
+import '../styles/global.css';
+
+interface Props {
+  title: string;
+  description: string;
+}
+
+const { title, description } = Astro.props;
+---
+
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+
+    <!-- Fuentes: Space Grotesk (display), Inter (body), JetBrains Mono (utilitaria/código, con ligaduras) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <slot />
+
+    <script>
+      // Anima las secciones al entrar/salir del viewport, cada vez (no solo la
+      // primera). Respeta reduced-motion vía CSS (la transición se anula ahí).
+      const targets = document.querySelectorAll('.reveal');
+      const io = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            entry.target.classList.toggle('is-visible', entry.isIntersecting);
+          }
+        },
+        { threshold: 0.15, rootMargin: '0px 0px -8% 0px' }
+      );
+      targets.forEach((t) => io.observe(t));
+    </script>
+  </body>
+</html>

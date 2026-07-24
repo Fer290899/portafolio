@@ -1,0 +1,157 @@
+---
+// src/components/ChangelogEntry.astro
+// Cada trabajo se muestra como una "versión" del changelog de su carrera.
+// changes: [{ type: 'added' | 'improved' | 'fixed', text: string }]
+
+interface Change {
+  type: 'added' | 'improved' | 'fixed';
+  text: string;
+}
+
+interface Props {
+  version: string;
+  role: string;
+  company: string;
+  dates: string;
+  current?: boolean;
+  stack: string[];
+  changes: Change[];
+}
+
+const { version, role, company, dates, current = false, stack, changes } = Astro.props;
+
+const symbols = {
+  added: '+',
+  improved: '~',
+  fixed: '^',
+};
+---
+
+<article class="entry reveal">
+  <div class="entry-marker">
+    <span class="version">{version}</span>
+    {current && <span class="live">actual</span>}
+    <div class="rail" aria-hidden="true"></div>
+  </div>
+
+  <div class="entry-body">
+    <header class="entry-header">
+      <h3>{role}</h3>
+      <p class="entry-meta">{company} · {dates}</p>
+    </header>
+
+    <ul class="changes">
+      {changes.map((c) => (
+        <li class={`change change-${c.type}`}>
+          <span class="symbol" aria-hidden="true">{symbols[c.type]}</span>
+          <span>{c.text}</span>
+        </li>
+      ))}
+    </ul>
+
+    <div class="stack">
+      {stack.map((s) => <span class="tag">{s}</span>)}
+    </div>
+  </div>
+</article>
+
+<style>
+  .entry {
+    display: grid;
+    grid-template-columns: 110px 1fr;
+    gap: 24px;
+    padding-bottom: 48px;
+  }
+
+  .entry-marker {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+  }
+
+  .version {
+    font-family: var(--font-mono);
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--ink);
+    background: var(--surface-alt);
+    border: 1px solid var(--border-glass);
+    padding: 4px 8px;
+    border-radius: 6px;
+  }
+
+  .live {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--accent-teal);
+  }
+
+  .rail {
+    position: absolute;
+    top: 32px;
+    bottom: -48px;
+    left: 8px;
+    width: 1px;
+    background: var(--line);
+  }
+
+  .entry:last-child .rail {
+    display: none;
+  }
+
+  .entry-header h3 {
+    font-size: 20px;
+    font-weight: 600;
+  }
+
+  .entry-meta {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    color: var(--ink-faint);
+    margin-top: 4px;
+  }
+
+  .changes {
+    list-style: none;
+    margin: 18px 0 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+
+  .change {
+    display: flex;
+    gap: 10px;
+    font-size: 15px;
+    color: var(--ink-soft);
+    line-height: 1.5;
+  }
+
+  .symbol {
+    font-family: var(--font-mono);
+    font-weight: 600;
+    width: 14px;
+    flex-shrink: 0;
+  }
+
+  .change-added .symbol { color: var(--accent-teal); }
+  .change-improved .symbol { color: var(--accent-amber); }
+  .change-fixed .symbol { color: var(--ink-faint); }
+
+  .stack {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 18px;
+  }
+
+  @media (max-width: 640px) {
+    .entry {
+      grid-template-columns: 1fr;
+    }
+    .rail { display: none; }
+  }
+</style>

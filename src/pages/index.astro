@@ -1,0 +1,431 @@
+---
+// src/pages/index.astro
+// Página única del portafolio. Cada archivo en src/pages/
+// se convierte automáticamente en una ruta -> este es "/".
+import fs from 'node:fs';
+import path from 'node:path';
+import Layout from '../layouts/Layout.astro';
+import Header from '../components/Header.astro';
+import StatusPanel from '../components/StatusPanel.astro';
+import ChangelogEntry from '../components/ChangelogEntry.astro';
+import CaseStudyCard from '../components/CaseStudyCard.astro';
+import {
+  siJavascript,
+  siTypescript,
+  siPython,
+  siPhp,
+  siNodedotjs,
+  siExpress,
+  siNestjs,
+  siSpringboot,
+  siHibernate,
+  siDjango,
+  siReact,
+  siVuedotjs,
+  siAngular,
+  siIonic,
+  siPostgresql,
+  siMysql,
+  siGit,
+  siDocker,
+  siPostman,
+  siInsomnia,
+} from 'simple-icons';
+
+const metrics = [
+  { value: '5+', label: 'años en sistemas institucionales' },
+  { value: '2,500+', label: 'usuarios gestionados en un solo sistema' },
+  { value: '↓25%', label: 'tiempo de ejecución optimizado' },
+  { value: '↓20%', label: 'mejora de rendimiento en consultas' },
+];
+
+const skillGroups = [
+  { label: 'lenguajes', items: ['JavaScript', 'TypeScript', 'Java', 'Python', 'PHP'] },
+  { label: 'backend', items: ['Node.js', 'Express', 'NestJS', 'Spring Boot', 'Hibernate/JPA'] },
+  { label: 'frontend', items: ['React.js', 'Vue.js', 'Angular.js', 'Ionic'] },
+  { label: 'bases de datos', items: ['Oracle (PL/SQL)', 'PostgreSQL', 'MySQL', 'SQL Server'] },
+  { label: 'devops & testing', items: ['Git (GitFlow)', 'Docker', 'Postman', 'Insomnia'] },
+];
+
+// --- Logos de herramientas ---
+// simple-icons cubre casi todo el stack. Java, Oracle y SQL Server no están
+// ahí (Oracle no cede el uso de esas marcas en ese paquete), así que para
+// esos tres se usan los SVG de devicon, reescribiendo su "fill" fijo a
+// currentColor para que hereden el color igual que los de simple-icons.
+function fromSimple(icon: { path: string; hex: string }) {
+  return { markup: `<path d="${icon.path}"/>`, viewBox: '0 0 24 24', hex: icon.hex };
+}
+
+function fromDevicon(slug: string, file: string, hex: string) {
+  const raw = fs.readFileSync(
+    path.join(process.cwd(), 'node_modules/devicon/icons', slug, file),
+    'utf8'
+  );
+  const inner = raw
+    .replace(/^<svg[^>]*>/, '')
+    .replace(/<\/svg>\s*$/, '')
+    .replace(/fill="#[0-9a-fA-F]{3,8}"/g, 'fill="currentColor"');
+  return { markup: inner, viewBox: '0 0 128 128', hex };
+}
+
+// Colores de marca oficiales casi negros (Express, Angular, Django) se
+// reemplazan solo para el acento de hover — el logo real no cambia, pero un
+// glow #0A0A0A sería invisible sobre este fondo oscuro.
+const toolIcons: Record<string, { markup: string; viewBox: string; hex: string }> = {
+  JavaScript: fromSimple(siJavascript),
+  TypeScript: fromSimple(siTypescript),
+  Java: fromDevicon('java', 'java-plain.svg', 'EA2D2E'),
+  Python: fromSimple(siPython),
+  PHP: fromSimple(siPhp),
+  'Node.js': fromSimple(siNodedotjs),
+  Express: { ...fromSimple(siExpress), hex: 'E8E8E8' },
+  NestJS: fromSimple(siNestjs),
+  'Spring Boot': fromSimple(siSpringboot),
+  'Hibernate/JPA': fromSimple(siHibernate),
+  'React.js': fromSimple(siReact),
+  'Vue.js': fromSimple(siVuedotjs),
+  'Angular.js': { ...fromSimple(siAngular), hex: 'DD0031' },
+  Django: { ...fromSimple(siDjango), hex: '3FBF7F' },
+  Ionic: fromSimple(siIonic),
+  'Oracle (PL/SQL)': fromDevicon('oracle', 'oracle-original.svg', 'EA1B22'),
+  PostgreSQL: fromSimple(siPostgresql),
+  MySQL: fromSimple(siMysql),
+  'SQL Server': fromDevicon('microsoftsqlserver', 'microsoftsqlserver-plain.svg', 'ee352c'),
+  'Git (GitFlow)': fromSimple(siGit),
+  Docker: fromSimple(siDocker),
+  Postman: fromSimple(siPostman),
+  Insomnia: fromSimple(siInsomnia),
+};
+
+// Stack principal (el que se repite en el hero y en el changelog de
+// experiencia) -> tarjeta más grande en el bento grid.
+const primaryStack = new Set(['Node.js', 'NestJS', 'Java', 'Spring Boot', 'Oracle (PL/SQL)']);
+---
+
+<Layout
+  title="Fernando Morales — Desarrollador de Software"
+  description="Desarrollador de Software especializado en Node.js, NestJS, Java, Spring Boot y optimización de bases de datos Oracle/PL-SQL para sistemas institucionales."
+>
+  <Header />
+
+  <main id="top">
+    <!-- HERO -->
+    <section class="hero container">
+      <div class="hero-copy">
+        <p class="eyebrow eyebrow-cursor">$ whoami</p>
+        <h1>De la base de datos a la interfaz: construyo sistemas completos que miles de personas usan sin saber mi nombre.</h1>
+        <p class="hero-text">
+          Soy Fernando José Morales Rodríguez, desarrollador de software con más de 5 años
+          de experiencia construyendo y optimizando aplicaciones web tanto en front-end
+          como en back-end. Trabajo principalmente con Node.js, NestJS, Java, Spring Boot
+          y bases de datos Oracle — con foco especial en que las consultas respondan rápido
+          y el código siga siendo mantenible dentro de tres años, no solo mañana.
+        </p>
+        <div class="hero-actions">
+          <a href="#proyectos" class="btn btn-primary">Ver proyectos</a>
+          <a href="#contacto" class="btn btn-ghost">Contactar</a>
+        </div>
+      </div>
+
+      <div class="hero-panel">
+        <StatusPanel metrics={metrics} />
+      </div>
+    </section>
+
+    <!-- EXPERIENCIA / CHANGELOG -->
+    <section id="experiencia" class="section container">
+      <p class="eyebrow">experiencia</p>
+      <h2 class="section-title">Changelog de carrera</h2>
+      <p class="section-intro">
+        Cada trabajo, visto como una versión de un mismo sistema en desarrollo continuo.
+      </p>
+
+      <div class="changelog">
+        <ChangelogEntry
+          version="v2.0.0"
+          role="Desarrollador Full Stack"
+          company="Instituto de Seguridad Social del Estado de Tabasco (ISSET)"
+          dates="jul. 2020 — actualidad"
+          current={true}
+          stack={['Java', 'Spring Boot', 'JSP', 'Oracle / PL-SQL', 'ReactJS', 'Vue 3', 'NestJS']}
+          changes={[
+            { type: 'added', text: 'Nuevas funcionalidades e integración de APIs REST en sistemas institucionales existentes.' },
+            { type: 'added', text: 'Sistema de gestión de usuarios con Vue 3 y NestJS para más de 2,500 usuarios, con autenticación, roles y permisos.' },
+            { type: 'improved', text: 'Consultas Oracle optimizadas con PL/SQL, procedimientos almacenados, funciones y vistas (~20% mejor rendimiento).' },
+            { type: 'improved', text: 'Portal de citas médicas en ReactJS para agendamiento remoto, reduciendo ~15% la carga de trabajo del personal.' },
+            { type: 'fixed', text: 'Corrección de incidencias y refactorización de código legacy en aplicaciones Spring Boot / JSP.' },
+          ]}
+        />
+
+        <ChangelogEntry
+          version="v1.0.0"
+          role="Desarrollador Frontend"
+          company="Wide Vision Solution"
+          dates="ene. 2019 — abr. 2020"
+          stack={['Angular', 'Ionic', 'TypeScript', 'Python / Django']}
+          changes={[
+            { type: 'added', text: 'Interfaces web responsivas con Angular, Ionic y TypeScript, enfocadas en experiencia de usuario.' },
+            { type: 'added', text: 'Plataforma de administración y seguimiento de proyectos con vistas, formularios y flujos de navegación.' },
+            { type: 'improved', text: 'Integración de APIs REST en Python/Django al frontend, asegurando el correcto consumo entre capas.' },
+          ]}
+        />
+      </div>
+    </section>
+
+    <!-- PROYECTOS -->
+    <section id="proyectos" class="section container">
+      <p class="eyebrow">proyectos</p>
+      <h2 class="section-title">Proyectos institucionales</h2>
+      <p class="section-intro">
+        Sistemas reales en producción, usados por miles de personas. El código pertenece a las
+        instituciones donde trabajé, así que aquí van como casos de estudio en lugar de repos.
+      </p>
+
+      <div class="grid">
+        <CaseStudyCard
+          title="Portal de citas médicas"
+          problem="Derechohabientes que no podían acudir de forma presencial a agendar citas, saturando al personal de los centros médicos."
+          solution="Mantenimiento y mejoras a un portal en ReactJS para agendamiento remoto de citas médicas."
+          impact="↓15% en la carga de trabajo del personal en los módulos de citas."
+          stack={['ReactJS']}
+        />
+        <CaseStudyCard
+          title="Sistema de gestión de usuarios"
+          problem="Sin un sistema centralizado para administrar cuentas, roles y permisos de miles de usuarios institucionales."
+          solution="Plataforma construida con Vue 3 y NestJS, con autenticación y control de roles/permisos desde cero."
+          impact="Gestión centralizada de más de 2,500 usuarios."
+          stack={['Vue 3', 'NestJS']}
+        />
+        <CaseStudyCard
+          title="Agilización de captura para recepción EBS"
+          problem="La recepción de productos capturaba a mano la información en el sistema EBS, generando un cuello de botella en el proceso de recepción."
+          solution="Herramienta en Vue y NestJS que, sin intervenir directamente en el EBS, recupera la información precargada por el proveedor y la deja lista en el portapapeles para pegarla en vez de teclearla."
+          impact="Redujo el cuello de botella en recepción al eliminar la captura manual repetitiva."
+          stack={['Vue', 'NestJS', 'PostgreSQL']}
+        />
+        <CaseStudyCard
+          title="Plataforma de seguimiento de proyectos"
+          problem="Captura y consulta de información de proyectos lenta y dispersa."
+          solution="Vistas, formularios y flujos de navegación construidos en Angular para centralizar el seguimiento."
+          impact="Reducción notable en el tiempo de captura y consulta de información."
+          stack={['Angular', 'TypeScript']}
+        />
+      </div>
+    </section>
+
+    <!-- SKILLS -->
+    <section id="skills" class="section container">
+      <p class="eyebrow">stack</p>
+      <h2 class="section-title">Herramientas de trabajo</h2>
+
+      <div class="skills">
+        {skillGroups.map((group) => (
+          <div class="skill-group reveal">
+            <span class="skill-label">{group.label}</span>
+            <div class="skill-grid">
+              {group.items.map((item) => {
+                const icon = toolIcons[item];
+                return (
+                  <div
+                    class:list={['skill-card', 'glass', primaryStack.has(item) && 'skill-card--lg']}
+                    style={`--brand:#${icon.hex}`}
+                  >
+                    <span
+                      class="skill-icon"
+                      aria-hidden="true"
+                      set:html={`<svg viewBox="${icon.viewBox}" xmlns="http://www.w3.org/2000/svg">${icon.markup}</svg>`}
+                    />
+                    <span class="skill-name">{item}</span>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <!-- CONTACTO -->
+    <section id="contacto" class="section container contact">
+      <p class="eyebrow">contacto</p>
+      <h2 class="section-title">Trabajemos juntos</h2>
+      <p class="section-intro">
+        Si buscas a alguien que mantenga sistemas que no se caen y bases de datos que responden
+        rápido, hablemos.
+      </p>
+
+      <div class="contact-links">
+        <a class="btn btn-primary" href="mailto:fernando_jose567@hotmail.com">fernando_jose567@hotmail.com</a>
+        <a class="btn btn-ghost" href="https://www.linkedin.com/in/fernando-jose-morales-rodriguez-641678197" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+        <a class="btn btn-ghost" href="https://github.com/Fer290899" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a class="btn btn-ghost" href="tel:+529932432257">+52 993 243 2257</a>
+      </div>
+
+      <p class="location">Villahermosa, Tabasco, México</p>
+    </section>
+
+    <footer class="footer container">
+      <p>Fernando José Morales Rodríguez — construido con Astro.</p>
+    </footer>
+  </main>
+</Layout>
+
+<style>
+  .hero {
+    display: grid;
+    grid-template-columns: 1.1fr 0.9fr;
+    gap: 56px;
+    align-items: center;
+    padding: 96px 24px 88px;
+  }
+
+  .hero-copy h1 {
+    font-size: clamp(30px, 4.2vw, 44px);
+    margin: 14px 0 22px;
+  }
+
+  .hero-text {
+    color: var(--ink-soft);
+    font-size: 17px;
+    max-width: 52ch;
+  }
+
+  .hero-actions {
+    display: flex;
+    gap: 14px;
+    margin-top: 32px;
+  }
+
+  .hero-panel {
+    filter: drop-shadow(0 30px 60px rgba(45, 212, 191, 0.12));
+  }
+
+  .changelog {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+  }
+
+  .skills {
+    display: flex;
+    flex-direction: column;
+    gap: 36px;
+  }
+
+  .skill-group {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .skill-label {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    color: var(--accent-teal);
+  }
+
+  .skill-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+    gap: 14px;
+  }
+
+  .skill-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 20px 12px;
+    text-align: center;
+    transition: transform 0.15s ease-out, box-shadow 0.2s ease;
+  }
+
+  .skill-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 16px 32px -18px var(--brand);
+  }
+
+  .skill-icon {
+    width: 30px;
+    height: 30px;
+    color: var(--ink-soft);
+    transition: color 0.2s ease, filter 0.2s ease;
+  }
+
+  .skill-icon :global(svg) {
+    width: 100%;
+    height: 100%;
+    display: block;
+    fill: currentColor;
+  }
+
+  .skill-card:hover .skill-icon {
+    color: var(--brand);
+    filter: drop-shadow(0 0 8px var(--brand));
+  }
+
+  .skill-name {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    color: var(--ink-soft);
+    line-height: 1.3;
+  }
+
+  .skill-card--lg {
+    grid-column: span 2;
+    padding: 24px 16px;
+  }
+
+  .skill-card--lg .skill-icon {
+    width: 38px;
+    height: 38px;
+  }
+
+  .skill-card--lg .skill-name {
+    font-size: 12.5px;
+  }
+
+  .contact-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-top: 8px;
+  }
+
+  .location {
+    margin-top: 28px;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    color: var(--ink-faint);
+  }
+
+  .footer {
+    padding: 32px 24px 56px;
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    color: var(--ink-faint);
+  }
+
+  @media (max-width: 860px) {
+    .hero {
+      grid-template-columns: 1fr;
+      padding-top: 56px;
+    }
+    .grid {
+      grid-template-columns: 1fr;
+    }
+    .skill-grid {
+      grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+      gap: 10px;
+    }
+    .skill-card--lg {
+      grid-column: span 2;
+    }
+  }
+</style>

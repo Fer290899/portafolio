@@ -1,0 +1,106 @@
+---
+// src/components/Header.astro
+// Barra de navegación simple, fija arriba.
+---
+
+<header class="header">
+  <div class="container header-inner">
+    <a href="#top" class="logo">FM<span class="dot">.</span></a>
+    <nav class="nav">
+      <a href="#experiencia">Experiencia</a>
+      <a href="#proyectos">Proyectos</a>
+      <a href="#skills">Stack</a>
+      <a href="/CV_Fernando_Jose_Morales_Rodriguez.pdf" class="nav-cv" download>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5M16.5 12 12 16.5m0 0L7.5 12m4.5 4.5V3" />
+        </svg>
+        <span>CV</span>
+      </a>
+      <a href="#contacto" class="nav-cta">Contacto</a>
+    </nav>
+  </div>
+</header>
+
+<style>
+  .header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: rgba(9, 13, 14, 0.65);
+    backdrop-filter: blur(14px) saturate(140%);
+    -webkit-backdrop-filter: blur(14px) saturate(140%);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .header-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 64px;
+  }
+
+  .logo {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 20px;
+    color: var(--ink);
+  }
+
+  .logo .dot {
+    color: var(--accent-teal);
+  }
+
+  .nav {
+    display: flex;
+    align-items: center;
+    gap: 28px;
+    font-family: var(--font-mono);
+    font-size: 14px;
+  }
+
+  .nav a {
+    color: var(--ink-soft);
+    transition: color 0.15s ease;
+  }
+
+  .nav a:hover {
+    color: var(--accent-teal);
+  }
+
+  .nav-cta {
+    padding: 8px 14px;
+    border: 1px solid var(--border-glass);
+    border-radius: 7px;
+    color: var(--ink) !important;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease, color 0.15s ease;
+  }
+
+  .nav-cta:hover {
+    border-color: var(--accent-teal);
+    color: var(--accent-teal) !important;
+    box-shadow: 0 0 0 1px rgba(45, 212, 191, 0.25);
+  }
+
+  .nav-cv {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--ink-soft);
+    transition: color 0.15s ease;
+  }
+
+  .nav-cv svg {
+    width: 15px;
+    height: 15px;
+  }
+
+  .nav-cv:hover {
+    color: var(--accent-teal);
+  }
+
+  @media (max-width: 640px) {
+    .nav { gap: 14px; font-size: 12.5px; }
+    .nav-cta { padding: 6px 10px; }
+    .nav-cv span { display: none; }
+  }
+</style>
