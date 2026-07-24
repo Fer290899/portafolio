@@ -1,6 +1,6 @@
 # Portafolio — Fernando Morales
 
-Sitio hecho con [Astro](https://astro.build). Construido a partir de tu CV.
+Sitio hecho con [Astro](https://astro.build).
 
 ## Cómo correrlo en tu computadora
 
